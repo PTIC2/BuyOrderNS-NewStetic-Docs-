@@ -1,0 +1,32 @@
+services:
+  npo-follow-up:
+    build: ./npo-follow-up
+    volumes:
+      - ./npo-follow-up:/app
+      - /app/node_modules
+    ports:
+      - "3004:3004"
+    env_file:
+      - ./npo-follow-up/.env
+    command: npm run dev
+    extra_hosts:
+      - "domain:XX.X.X.XX"
+    networks:
+      - buyorder-network
+
+  nginx:
+    image: nginx:latest
+    container_name: API-BUYORDER-GATEWAY
+    ports:
+      - "8002:80"
+    volumes:
+      - ./nginx.conf:/etc/nginx/nginx.conf:ro
+    depends_on:
+      - npo-follow-up
+    networks:
+      - buyorder-network 
+
+     
+networks:
+  buyorder-network:
+    driver: bridge
